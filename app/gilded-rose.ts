@@ -1,12 +1,15 @@
+
 import type { ItemUpdater } from './item-updater';
 import { NormalItemUpdater } from './normal-item-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
 import { BackstagePassUpdater } from './backstage-pass-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
+import { ConjuredItemUpdater } from './conjured-item-updater';
 
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const CONJURED_PREFIX = 'Conjured';
 
 export class Item {
   name: string;
@@ -48,6 +51,10 @@ export class GildedRose {
         return new SulfurasUpdater();
 
       default:
+        if (item.name.startsWith(CONJURED_PREFIX)) {
+          return new ConjuredItemUpdater();
+        }
+
         return new NormalItemUpdater();
     }
   }
