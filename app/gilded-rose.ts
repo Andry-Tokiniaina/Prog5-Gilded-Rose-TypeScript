@@ -1,9 +1,8 @@
-
-const MIN_QUALITY = 0;
-const MAX_QUALITY = 50;
-
-const BACKSTAGE_EXTRA_QUALITY_THRESHOLD = 11;
-const BACKSTAGE_LAST_CALL_THRESHOLD = 6;
+import type { ItemUpdater } from './item-updater';
+import { NormalItemUpdater } from './normal-item-updater';
+import { AgedBrieUpdater } from './aged-brie-updater';
+import { BackstagePassUpdater } from './backstage-pass-updater';
+import { SulfurasUpdater } from './sulfuras-updater';
 
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
@@ -29,56 +28,27 @@ export class GildedRose {
   }
 
   updateQuality() {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != AGED_BRIE && this.items[i].name != BACKSTAGE_PASS) {
-        if (this.items[i].quality > MIN_QUALITY) {
-          if (this.items[i].name != SULFURAS) {
-            this.items[i].quality = this.items[i].quality - 1;
-          }
-        }
-      } else {
-        if (this.items[i].quality < MAX_QUALITY) {
-          this.items[i].quality = this.items[i].quality + 1;
-
-          if (this.items[i].name == BACKSTAGE_PASS) {
-            if (this.items[i].sellIn < BACKSTAGE_EXTRA_QUALITY_THRESHOLD) {
-              if (this.items[i].quality < MAX_QUALITY) {
-                this.items[i].quality = this.items[i].quality + 1;
-              }
-            }
-
-            if (this.items[i].sellIn < BACKSTAGE_LAST_CALL_THRESHOLD) {
-              if (this.items[i].quality < MAX_QUALITY) {
-                this.items[i].quality = this.items[i].quality + 1;
-              }
-            }
-          }
-        }
-      }
-
-      if (this.items[i].name != SULFURAS) {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
-      }
-
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != AGED_BRIE) {
-          if (this.items[i].name != BACKSTAGE_PASS) {
-            if (this.items[i].quality > MIN_QUALITY) {
-              if (this.items[i].name != SULFURAS) {
-                this.items[i].quality = this.items[i].quality - 1;
-              }
-            }
-          } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality;
-          }
-        } else {
-          if (this.items[i].quality < MAX_QUALITY) {
-            this.items[i].quality = this.items[i].quality + 1;
-          }
-        }
-      }
+    for (const item of this.items) {
+      const updater = this.getUpdater(item);
+      updater.update(item);
     }
 
     return this.items;
+  }
+
+  private getUpdater(item: Item): ItemUpdater {
+    switch (item.name) {
+      case AGED_BRIE:
+        return new AgedBrieUpdater();
+
+      case BACKSTAGE_PASS:
+        return new BackstagePassUpdater();
+
+      case SULFURAS:
+        return new SulfurasUpdater();
+
+      default:
+        return new NormalItemUpdater();
+    }
   }
 }
